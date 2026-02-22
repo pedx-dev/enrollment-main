@@ -159,11 +159,25 @@ function generateStudentId() {
     $stmt = $conn->prepare("SELECT setting_value FROM settings WHERE setting_key = 'college_code'");
     $stmt->execute();
     $collegeCode = $stmt->fetch()['setting_value'];
-    
-    $stmt = $conn->prepare("SELECT setting_value FROM settings WHERE setting_key = 'next_student_number'");
-    $stmt->execute();
-    $nextNumber = $stmt->fetch()['setting_value'];
-    
+
+    // Get the highest existing student number from the students table
+    $stmt = $conn->query("SELECT id FROM students ORDER BY created_at DESC LIMIT 1");
+    $lastStudent = $stmt->fetch();
+
+    if ($lastStudent) {
+        // Extract the numeric part from the last student ID (e.g., "BSCS-00005" → 5)
+        $parts = explode('-', $lastStudent['id']);
+        $lastNumber = intval(end($parts));
+        $nextNumber = $lastNumber + 1;
+    } else {
+        // Table is empty — start from 1
+        $nextNumber = 1;
+    }
+
+    // Keep settings table in sync
+    $stmt = $conn->prepare("UPDATE settings SET setting_value = ? WHERE setting_key = 'next_student_number'");
+    $stmt->execute([$nextNumber]);
+
     return $collegeCode . '-' . str_pad($nextNumber, 5, '0', STR_PAD_LEFT);
 }
 
@@ -475,11 +489,24 @@ function getSettings() {
     $conn = getDbConnection();
     $stmt = $conn->query("SELECT setting_key, setting_value FROM settings");
     $results = $stmt->fetchAll();
-    
+
     $settings = [];
     foreach ($results as $row) {
         $settings[$row['setting_key']] = $row['setting_value'];
     }
+
+    // Dynamically compute the real next student number from the students table
+    // so it stays correct even after a TRUNCATE
+    $stmt = $conn->query("SELECT id FROM students ORDER BY created_at DESC LIMIT 1");
+    $lastStudent = $stmt->fetch();
+    if ($lastStudent) {
+        $parts = explode('-', $lastStudent['id']);
+        $lastNumber = intval(end($parts));
+        $settings['next_student_number'] = $lastNumber + 1;
+    } else {
+        $settings['next_student_number'] = 1;
+    }
+
     return $settings;
 }
 

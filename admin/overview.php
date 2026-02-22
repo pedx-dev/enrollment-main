@@ -176,11 +176,11 @@ $recentStudents = getRecentStudents(5);
                 <div class="space-y-2 text-sm">
                     <div class="flex justify-between">
                         <span class="text-gray-600">Academic Year:</span>
-                        <span class="font-semibold text-gray-800"><?php echo htmlspecialchars($settings['academic_year'] ?? '2024-2025'); ?></span>
+                        <span class="font-semibold text-gray-800"><?php echo htmlspecialchars($settings['academic_year'] ?? '2025-2026'); ?></span>
                     </div>
                     <div class="flex justify-between">
                         <span class="text-gray-600">Semester:</span>
-                        <span class="font-semibold text-gray-800"><?php echo htmlspecialchars($settings['semester'] ?? 'First Semester'); ?></span>
+                        <span class="font-semibold text-gray-800"><?php echo htmlspecialchars($settings['semester'] ?? 'Second Semester'); ?></span>
                     </div>
                 </div>
             </div>
